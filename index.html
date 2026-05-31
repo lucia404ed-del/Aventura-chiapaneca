@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aventura Chiapaneca Móvil</title>
+<style>
+body{font-family:Arial;background:#2f6b3f;color:white;text-align:center;margin:0}
+canvas{background:#4f8a5b;border:2px solid white;max-width:95vw}
+#controls button{font-size:24px;padding:10px 20px;margin:4px}
+</style>
+</head>
+<body>
+<h2>🌿 La Aventura Chiapaneca 🌿</h2>
+<p id="msg">Encuentra la llave correcta de alguna de las 4 casas para poder encontrar el tamal de chipilín.</p>
+
+<canvas id="game" width="700" height="400"></canvas>
+
+<div id="controls">
+<div><button onclick="move(0,-15)">⬆️</button></div>
+<div>
+<button onclick="move(-15,0)">⬅️</button>
+<button onclick="move(15,0)">➡️</button>
+</div>
+<div><button onclick="move(0,15)">⬇️</button></div>
+</div>
+
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+
+let player={x:50,y:200,s:20};
+let won=false;
+
+let keys=[
+{x:120,y:80,correct:false,found:false},
+{x:250,y:300,correct:false,found:false},
+{x:420,y:120,correct:true,found:false},
+{x:550,y:300,correct:false,found:false}
+];
+
+let correctFound=false;
+
+function draw(){
+ctx.clearRect(0,0,700,400);
+
+for(let i=0;i<20;i++){
+ctx.fillStyle="#21532d";
+ctx.fillRect((i*35)%700,(i*70)%400,20,40);
+}
+
+keys.forEach(k=>{
+if(!k.found){
+ctx.fillStyle="gold";
+ctx.beginPath();
+ctx.arc(k.x,k.y,10,0,Math.PI*2);
+ctx.fill();
+}
+});
+
+ctx.fillStyle="red";
+ctx.fillRect(player.x,player.y,player.s,player.s);
+
+if(correctFound){
+for(let i=0;i<4;i++){
+ctx.fillStyle="#8B4513";
+ctx.fillRect(500+i*45,20,35,35);
+}
+}
+
+if(won){
+ctx.fillStyle="white";
+ctx.font="22px Arial";
+ctx.fillText("🫔 ¡Felicidades!",240,170);
+ctx.fillText("Has recorrido la selva chiapaneca",130,210);
+ctx.fillText("y descubierto una de las tradiciones",110,245);
+ctx.fillText("gastronómicas más representativas",120,280);
+ctx.fillText("de Chiapas.",260,315);
+}
+}
+
+function move(dx,dy){
+if(won)return;
+player.x=Math.max(0,Math.min(680,player.x+dx));
+player.y=Math.max(0,Math.min(380,player.y+dy));
+
+keys.forEach(k=>{
+if(!k.found && Math.hypot(player.x-k.x,player.y-k.y)<25){
+k.found=true;
+
+if(k.correct){
+correctFound=true;
+document.getElementById("msg").innerText=
+"🔑 ¡Encontraste la llave correcta! Dirígete a cualquiera de las 4 casas de San Cristóbal.";
+}else{
+document.getElementById("msg").innerText=
+"❌ Esta llave no abre la casa donde se encuentra el tamal de chipilín. Sigue explorando.";
+}
+}
+});
+
+if(correctFound){
+for(let i=0;i<4;i++){
+let hx=500+i*45;
+if(player.x>hx-15 && player.x<hx+35 && player.y<55){
+won=true;
+document.getElementById("msg").innerText=
+"🎉 ¡Felicidades! Has recorrido la selva chiapaneca y descubierto una de las tradiciones gastronómicas más representativas de Chiapas.";
+}
+}
+}
+
+draw();
+}
+
+draw();
+</script>
+</body>
+</html>
