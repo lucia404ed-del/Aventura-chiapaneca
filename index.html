@@ -5,14 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aventura Chiapaneca Móvil</title>
 <style>
-body{font-family:Arial;background:#2f6b3f;color:white;text-align:center;margin:0}
-canvas{background:#4f8a5b;border:2px solid white;max-width:95vw}
+body{font-family:Arial;background:#2f6b3f;color:white;text-align:center;margin:0;padding:10px}
+canvas{background:#4f8a5b;border:2px solid white;max-width:95vw;display:block;margin:10px auto}
 #controls button{font-size:24px;padding:10px 20px;margin:4px}
+#musicControls{margin:10px 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#musicToggle,#volumeControl{padding:8px 15px;font-size:16px;cursor:pointer;border:none;border-radius:5px;background:#4f8a5b;color:white}
+#volumeControl{width:150px}
 </style>
 </head>
 <body>
 <h2>🌿 La Aventura Chiapaneca 🌿</h2>
 <p id="msg">Encuentra la llave correcta de alguna de las 4 casas para poder encontrar el tamal de chipilín.</p>
+
+<div id="musicControls">
+<button id="musicToggle" onclick="toggleMusic()">🔊 Música ON</button>
+<input type="range" id="volumeControl" min="0" max="100" value="50" oninput="changeVolume(this.value)">
+</div>
 
 <canvas id="game" width="700" height="400"></canvas>
 
@@ -25,12 +33,19 @@ canvas{background:#4f8a5b;border:2px solid white;max-width:95vw}
 <div><button onclick="move(0,15)">⬇️</button></div>
 </div>
 
+<audio id="bgMusic" loop>
+<source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
 <script>
 const c=document.getElementById("game");
 const ctx=c.getContext("2d");
+const bgMusic=document.getElementById("bgMusic");
+const musicToggle=document.getElementById("musicToggle");
 
 let player={x:50,y:200,s:20};
 let won=false;
+let musicPlaying=false;
 
 let keys=[
 {x:120,y:80,correct:false,found:false},
@@ -40,6 +55,22 @@ let keys=[
 ];
 
 let correctFound=false;
+
+function toggleMusic(){
+if(musicPlaying){
+bgMusic.pause();
+musicToggle.textContent="🔇 Música OFF";
+musicPlaying=false;
+}else{
+bgMusic.play().catch(e=>console.log("Error al reproducir música:",e));
+musicToggle.textContent="🔊 Música ON";
+musicPlaying=true;
+}
+}
+
+function changeVolume(value){
+bgMusic.volume=value/100;
+}
 
 function draw(){
 ctx.clearRect(0,0,700,400);
@@ -112,6 +143,15 @@ document.getElementById("msg").innerText=
 
 draw();
 }
+
+// Iniciar música automáticamente (algunos navegadores requieren interacción del usuario)
+document.addEventListener('click',()=>{
+if(!musicPlaying){
+bgMusic.play().catch(e=>console.log("Error al reproducir música:",e));
+musicToggle.textContent="🔊 Música ON";
+musicPlaying=true;
+}
+},{once:true});
 
 draw();
 </script>
